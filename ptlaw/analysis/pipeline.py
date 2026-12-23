@@ -392,6 +392,19 @@ def _whole_act_repeals(text: str) -> list[tuple[dict, frozenset[str], tuple[int,
     return out
 
 
+def _own_end(text: str) -> tuple[str, frozenset[str]] | None:
+    """The day by which an article says its own act ends, and the designations of every article it
+    names, any of which it may be keeping; None if it says no such thing or keeps more."""
+    clause = _OWN_END.search(text)
+    if not clause or _KEEPS_IN_FORCE.search(text) or any(lo <= clause.start() < hi for lo, hi in _quoted_spans(text)):
+        return None
+    if clause["school"]:
+        end = f"{clause['school']}-08-31"
+    else:
+        end = f"{clause['year']}-{_MONTHS.split('|').index(clause['month'].lower()) + 1:02}-{int(clause['day']):02}"
+    return end, frozenset(number + (f"-{suffix}" if suffix else "") for number, suffix in _ARTICLE_NUMBER.findall(text))
+
+
 def _act_number(numero: str | None) -> tuple[str, str]:
     """DRE's number field as (number, region or series): "519-F2/79" -> ("519-f2", ""),
     "12/2014/M" -> ("12", "m"), "328/2024/1" -> ("328", "1")."""
@@ -457,6 +470,29 @@ class Unit:
     end: int
     parent: "Unit | None"
     children: list["Unit"]
+
+# An act may say on which day it ends, and DRE goes on showing it in force: "A presente lei cessa a
+# sua vigência no dia 1 de janeiro de 2022" (Lei n.º 9/2016, art. 10.º); "A presente portaria produz
+# efeitos desde o dia 9 de dezembro de 2020 e até ao dia 30 de junho de 2021" (Portaria n.º 294-A/2020,
+# art. 3.º); "O regime constante da presente lei vigora até ao dia 31 de dezembro de 2015" (Lei
+# n.º 58/2012, art. 38.º). Or the school year of the contest it was made for: "Sem prejuízo do disposto
+# nos n.os 1 e 2 do artigo 9.º, o presente diploma vigora até à data da publicação das listas
+# definitivas dos concursos, para o ano escolar de 2013-2014" (Decreto-Lei n.º 7/2013, art. 10.º).
+# Read only where the sentence begins with the act and says no more after the day than which provisions
+# go on. Not "sem prejuízo da sua eventual prorrogação" (Portaria n.º 255-A/2021, art. 9.º), which
+# another act may have used, nor "sem prejuízo dos compromissos assumidos pelo Estado que excedam
+# aquele período" (Decreto-Lei n.º 54/2022, art. 12.º).
+_OWN_END = re.compile(
+    r"(?:^|[\r\n])[ \t]*(?:\d+[ \t]*-[ \t]*)?(?:Sem\s+prejuízo\s+do\s+disposto\s+n[^,;\r\n]{1,60}\d\.º(?:-[A-Z])?,\s+)?"
+    r"[OA]\s+(?:regime\s+constante\s+d[ao]\s+)?presente\s+(?:lei|decreto-lei|decreto(?:\s+(?:legislativo|regulamentar))?(?:\s+regional)?|diploma|portaria)\s+"
+    r"(?:entra\s+em\s+vigor\s+[^;\r\n]{1,80}?\s+e\s+)?"
+    r"(?:(?:vigora|produz\s+efeitos)\s+(?:desde\s+[^;\r\n]{1,60}?\s+e\s+)?até\s+|cessa\s+a\s+sua\s+vigência\s+)(?:(?:ao|no|em|a)\s+)?(?:dia\s+)?"
+    rf"(?:(?P<day>\d{{1,2}})(?:\.?º)?\s+de\s+(?P<month>{_MONTHS})\s+de\s+(?P<year>\d{{4}})"
+    r"(?:,\s+inclusive|,\s+sem\s+prejuízo\s+do\s+disposto\s+nos\s+números\s+seguintes|,\s+com\s+exce(?:p)?ção\s+do\s+disposto\s+n[^;\r\n]{1,120})?\s*(?:\.|;|$|[\r\n])"
+    r"|à\s+data\s+da\s+publicação\s+[^;\r\n]{1,80}?\bpara\s+o\s+ano\s+(?:escolar|le(?:c)?tivo)\s+de\s+\d{4}[-/](?P<school>\d{4})\b)",
+    re.IGNORECASE,
+)
+_ARTICLE_NUMBER = re.compile(r"(?<![\w.])(\d{1,4})\.\s?º(?:-([A-Z]{1,4}))?(?!\w)")
 
 
 class Corpus:
@@ -610,6 +646,30 @@ class Corpus:
         # the act -> (the clause, the designations of the articles it keeps).
         self.repeal_clause: dict[str, tuple[str, frozenset[str]]] = {}
         self._read_repeal_clauses(repealers)
+        # Acts that ended on a day they name themselves: the act -> (the clause, the day, the
+        # designations of the articles the clause names).
+        self.ended: dict[str, tuple[str, str, frozenset[str]]] = {}
+        self._read_own_ends()
+
+    def _read_own_ends(self) -> None:
+        """Fill ``ended``. An act changed after the day it names did not end on it, or was put back:
+        Decreto-Lei n.º 80-A/2022 (art. 11.º) ends on 31 December 2023 and was changed in 2025."""
+        for (inst_id, body), ids in self.articles.items():
+            if (inst_id, body) in self.reprints:
+                continue
+            for art in ids:
+                row = self.prov[art]
+                found = _own_end(row["text"] or "") if row["status"] == "in_force" else None
+                if found is None or found[0] < self.ended.get(inst_id, ("", ""))[1]:
+                    continue
+                last = max(self.prov[own]["version_date"] or "" for b in self.bodies[inst_id] for own in self.articles[(inst_id, b)])
+                if last <= found[0] < self.instruments[inst_id]["as_of"]:
+                    self.ended[inst_id] = (row["label"], *found)
+
+    def ended_by_itself(self, article: sqlite3.Row | dict) -> str:
+        """The clause by which the article's own act ended before the snapshot ("" if none)."""
+        label, end, named = self.ended.get(article["instrument_id"], ("", "", ()))
+        return f"{label} of the citing act ended it by {end}" if label and article["designation"] not in named else ""
 
     def _read_repeal_clauses(self, repealers: dict[str, set[str]]) -> None:
         """Fill ``repeal_clause`` from the clauses ``_whole_act_repeals`` reads, in articles in force.
@@ -1129,6 +1189,9 @@ def resolve_citation(ctx: ArticleContext, index: int) -> list[tuple[Target, bool
                 target.status = M.HISTORICAL
             elif clause := ctx.corpus.repealed_by_clause(ctx.article):
                 target.note = f"{clause} repeals the citing act as a whole, which DRE does not record; was: {target.status} ({target.note})".replace(" ()", "")
+                target.status = M.HISTORICAL
+            elif ended := ctx.corpus.ended_by_itself(ctx.article):
+                target.note = f"{ended}, and DRE still shows it in force; was: {target.status} ({target.note})".replace(" ()", "")
                 target.status = M.HISTORICAL
         home = ctx.corpus.reprint_of(ctx.article)
         if home and target.status in (M.TARGET_MISSING, M.RESOLVED_REVOKED, M.RESOLVED_SUSPENDED):

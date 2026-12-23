@@ -1064,6 +1064,86 @@ class NotTodaysText(unittest.TestCase):
         self.assertEqual(reading(corpus(dre_note=True), "36")[0], M.RESOLVED_REVOKED)
         self.assertEqual(reading(corpus(amended_on="2016-01-01"), "36")[0], M.RESOLVED_REVOKED)
 
+    def _corpus_of(self, *acts: tuple) -> Corpus:
+        """(id, tipo, número, publication date, {designation: (text, status, version date, {número: text})}) -> Corpus."""
+        from ptlaw.db import SCHEMA
+
+        conn = sqlite3.connect(":memory:")
+        conn.row_factory = sqlite3.Row
+        conn.executescript(SCHEMA)
+        ord_ = 0
+        for inst, kind, numero, published, articles in acts:
+            acronimo = inst.split("/")[1]
+            conn.execute(
+                "INSERT INTO instrument (id, slug, name, tipo_diploma, acronimo, numero, ano, publication_date, dre_tipo, dre_key, source_url, original_url, as_of, principal_body, bodies)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?, '2026-12-10', 0, '[]')",
+                (inst, inst, f"{kind} n.º {numero}", kind, acronimo, numero, int(published[:4]), published, acronimo, inst, f"https://dre.example/{inst}"),
+            )
+            for designation, (text, status, version, numeros) in articles.items():
+                art = f"{inst}#b0/art-{designation}"
+                for id_, parent, kind_, label, unit, unit_text, provenance in (
+                    (art, None, "artigo", f"Artigo {designation}.º", designation, text, "dre:fragment"),
+                    *((f"{art}/n-{n}", art, "numero", n, n, unit_text, "derived:text") for n, unit_text in numeros.items()),
+                ):
+                    ord_ += 1
+                    conn.execute(
+                        "INSERT INTO provision (id, instrument_id, article_id, parent_id, kind, body, label, designation, text, ord, level, text_start, text_end, status, version_date, provenance, content_hash)"
+                        " VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?, ?, 3, ?, ?, ?, ?, ?, '')",
+                        (id_, inst, art, parent, kind_, label, unit, unit_text, ord_, text.index(unit_text), text.index(unit_text) + len(unit_text), status, version, provenance),
+                    )
+        return Corpus(conn)
+
+    def _read(self, corpus: Corpus, article: str, text: str | None = None) -> list[tuple[str, str]]:
+        row = dict(corpus.prov[article])
+        ctx = ArticleContext(corpus, dict(row, text=text or row["text"]))
+        return [(ref.status, ref.note) for i in range(len(ctx.citations)) for ref, _ in resolve_citation(ctx, i)]
+
+    def test_act_that_says_on_which_day_it_ends(self):
+        from ptlaw.analysis.pipeline import _own_end
+
+        for clause, end, named in (
+            ("A presente lei cessa a sua vigência no dia 1 de janeiro de 2022.", "2022-01-01", []),  # Lei n.º 9/2016, artigo 10.º
+            ("A presente portaria produz efeitos desde o dia 9 de dezembro de 2020 e até ao dia 30 de junho de 2021. ", "2021-06-30", []),  # Portaria n.º 294-A/2020, artigo 3.º
+            ("1 - O regime constante da presente lei vigora até ao dia 31 de dezembro de 2015.\n2 - No final do período inicial de vigência deve proceder-se à avaliação do impacto global", "2015-12-31", []),  # Lei n.º 58/2012, artigo 38.º
+            ("O presente decreto-lei entra em vigor no dia seguinte ao da sua publicação e vigora até 31 de dezembro de 2023.", "2023-12-31", []),  # Decreto-Lei n.º 33/2022, artigo 15.º
+            # Decreto-Lei n.º 7/2013, artigo 10.º: by the end of the school year of the contest.
+            ("Sem prejuízo do disposto nos n.os 1 e 2 do artigo 9.º, o presente diploma vigora até à data da publicação das listas definitivas dos concursos, para o ano escolar de 2013-2014, realizados ao abrigo do artigo 5.º do Decreto-Lei n.º 132/2012, de 27 de junho.", "2014-08-31", ["5", "9"]),
+            # The portaria that Portaria n.º 218/2020 changed, artigo 10.º: what goes on is in the números that follow.
+            ("1 - A presente portaria entra em vigor no dia seguinte ao da sua publicação e produz efeitos até 31 de março de 2022, sem prejuízo do disposto nos números seguintes.\n2 - Após a data referida no número anterior, a entidade pode ainda apresentar pedidos ao abrigo do artigo 5.º-A, no prazo de 30 dias úteis após a data de fim do projeto.", "2022-03-31", ["5-A"]),
+        ):
+            found = _own_end(clause)
+            self.assertIsNotNone(found, clause)
+            self.assertEqual((found[0], sorted(found[1])), (end, named), clause)
+        for clause in (
+            # Portaria n.º 255-A/2021, artigo 9.º: another act may have put the end off.
+            "A presente portaria entra em vigor no dia 19 de novembro e vigora até ao dia 30 de abril de 2022, sem prejuízo da sua eventual prorrogação.",
+            # Decreto-Lei n.º 54/2022, artigo 12.º: commitments go on.
+            "O presente decreto-lei vigora até 31 de dezembro de 2026, sem prejuízo dos compromissos assumidos pelo Estado que excedam aquele período, e para os quais é assegurado o financiamento necessário à sua execução.",
+            # Not from a statute: the wording given to another act, and one provision, not the act.
+            "O artigo 10.º passa a ter a seguinte redação:\n«Artigo 10.º\n[...]\nA presente lei cessa a sua vigência no dia 1 de janeiro de 2022.»",
+            "O disposto no artigo 3.º da presente lei vigora até 31 de dezembro de 2015.",
+        ):
+            self.assertIsNone(_own_end(clause), clause)
+
+        cites = "2 - No âmbito da presente lei não é aplicada a redução prevista no n.º 2 do artigo 28.º do Decreto-Lei n.º 220/2006, de 3 de novembro, na sua redação atual."
+
+        def status(clause: str, changed: str = "2020-12-31") -> str:
+            corpus = self._corpus_of(
+                ("pt/dec-lei/220/2006", "Decreto-Lei", "220/2006", "2006-11-03", {"28": ("(Revogado.)", "revoked", "2006-11-03", {"2": "(Revogado.)"})}),
+                ("pt/lei/9/2016", "Lei", "9/2016", "2016-04-04", {"4": (cites, "in_force", changed, {}), "10": (clause, "in_force", "2020-12-31", {})}),
+            )
+            (read, note), = self._read(corpus, "pt/lei/9/2016#b0/art-4")
+            if read == M.HISTORICAL:
+                self.assertIn("Artigo 10.º of the citing act ended it by 2022-01-01", note)
+            return read
+
+        ends = "A presente lei cessa a sua vigência no dia 1 de janeiro de 2022."
+        self.assertEqual(status(ends), M.HISTORICAL)
+        # Changed after that day, not over on the day of the snapshot, or naming the article.
+        self.assertEqual(status(ends, changed="2023-01-06"), M.RESOLVED_REVOKED)
+        self.assertEqual(status(ends.replace("2022", "2027")), M.RESOLVED_REVOKED)
+        self.assertEqual(status(f"1 - {ends}\n2 - O artigo 4.º aplica-se aos pedidos pendentes."), M.RESOLVED_REVOKED)
+
     def test_clause_that_reprints_another_act(self):
         # Decreto-Lei n.º 136/2014, artigo 10.º
         self.assertTrue(_REPUBLISHES.search("1 - É republicado, em anexo ao presente decreto-lei, do qual faz parte integrante, o Decreto-Lei n.º 555/99, de 16 de dezembro, com a redação atual."))
