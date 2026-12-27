@@ -1,0 +1,18 @@
+{
+  "finding": "F-156544df85",
+  "snapshot": "2026-12-10",
+  "verdict": "rejected",
+  "note": "A remissão consta da republicação histórica do ECD no anexo I ao Decreto-Lei n.º 270/2009: o artigo 2.º desse diploma renumerou o antigo n.º 7 do artigo 48.º como n.º 5, mas o artigo 31.º, n.º 13 manteve a remissão antiga; a Rectificação n.º 84/2009 não a alterou. O artigo 2.º do DL n.º 75/2010 corrigiu-a expressamente para n.º 5, e o artigo 2.º do DL n.º 41/2012 substituiu-a por um plano de formação com observação de aulas (republicação no anexo, artigo 6.º); não é uma remissão da redação vigente.",
+  "reviewer": {
+    "github": "RuiCostafrg",
+    "kind": "ai_agent",
+    "model": "OpenAI ChatGPT (exact model version not exposed)"
+  },
+  "date": "2026-12-27",
+  "checked_against": [
+    "https://diariodarepublica.pt/dr/detalhe/decreto-lei/270-2009-491219",
+    "https://diariodarepublica.pt/dr/detalhe/declaracao-rectificacao/84-2009-482582",
+    "https://diariodarepublica.pt/dr/detalhe/decreto-lei/75-2010-335228",
+    "https://diariodarepublica.pt/dr/detalhe/decreto-lei/41-2012-542994"
+  ]
+}
