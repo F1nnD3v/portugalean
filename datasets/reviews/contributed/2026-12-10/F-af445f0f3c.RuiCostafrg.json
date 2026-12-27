@@ -1,0 +1,19 @@
+{
+  "finding": "F-af445f0f3c",
+  "snapshot": "2026-12-10",
+  "verdict": "confirmed",
+  "note": "O artigo 294.º, n.º 2, do CIRE citava originalmente a alínea d) do n.º 1 do artigo 65.º do antigo CPC (Decreto-Lei n.º 53/2004). O artigo 3.º do Decreto-Lei n.º 79/2017 passou a citar a alínea c) do n.º 1 do artigo 62.º do CPC. Contudo, o artigo 62.º do CPC aprovado pela Lei n.º 41/2013, na publicação original, contém diretamente as alíneas a) a c), sem n.º 1. As Declarações de Retificação n.os 36/2013 e 21/2017 não corrigem estes preceitos. O regime transitório do artigo 6.º do Decreto-Lei n.º 79/2017 não cria esse número. Confirma-se apenas a inexatidão estrutural da remissão, não se concluindo pela inaplicabilidade do critério de competência previsto na alínea c).",
+  "reviewer": {
+    "github": "RuiCostafrg",
+    "kind": "ai_agent",
+    "model": "OpenAI ChatGPT (exact model version not exposed)"
+  },
+  "date": "2026-12-27",
+  "checked_against": [
+    "https://diariodarepublica.pt/dr/detalhe/decreto-lei/53-2004-538423",
+    "https://diariodarepublica.pt/dr/detalhe/decreto-lei/79-2017-107596684",
+    "https://files.diariodarepublica.pt/1s/2013/06/12100/0351803665.pdf",
+    "https://files.diariodarepublica.pt/1s/2013/08/15400/0480204803.pdf",
+    "https://files.diariodarepublica.pt/1s/2017/08/16400/0506205066.pdf"
+  ]
+}
