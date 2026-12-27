@@ -1,0 +1,20 @@
+{
+  "finding": "F-156986ba82",
+  "snapshot": "2026-12-10",
+  "verdict": "confirmed",
+  "note": "O n.º 3 do artigo 137.º do anexo à Lei n.º 16/2022 remete, na publicação (p. 99), para a alínea d) do número anterior; esse n.º 2 contém uma só frase e não tem alíneas. A alínea d) relativa à ausência por doença ou incapacidade consta do n.º 1 e é assim identificada no n.º 4. A Retificação n.º 25/2022 e os DL n.os 114/2024, 125/2025 e 5/2026 não corrigem a remissão. O artigo 9.º da lei preambular estende o artigo 137.º aos contratos existentes, mas não cria a unidade citada.",
+  "reviewer": {
+    "github": "RuiCostafrg",
+    "kind": "ai_agent",
+    "model": "OpenAI ChatGPT (exact model version not exposed)"
+  },
+  "date": "2026-12-27",
+  "checked_against": [
+    "https://diariodarepublica.pt/dr/detalhe/lei/16-2022-187481298",
+    "https://files.diariodarepublica.pt/1s/2022/08/15700/0000200137.pdf",
+    "https://files.diariodarepublica.pt/1s/2022/10/19700/0000200002.pdf",
+    "https://files.diariodarepublica.pt/1s/2024/12/24700/0000900014.pdf",
+    "https://files.diariodarepublica.pt/1s/2025/12/23400/0000400068.pdf",
+    "https://files.diariodarepublica.pt/1s/2026/01/00900/0003800040.pdf"
+  ]
+}

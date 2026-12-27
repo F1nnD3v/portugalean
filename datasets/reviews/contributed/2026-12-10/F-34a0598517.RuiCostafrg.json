@@ -1,0 +1,20 @@
+{
+  "finding": "F-34a0598517",
+  "snapshot": "2026-12-10",
+  "verdict": "uncertain",
+  "note": "O artigo 14.º, n.º 3, da lei em anexo à Lei n.º 16/2022 remete para os n.os 2 e 3 do artigo 13.º, ambos presentes na publicação de 2022 (pp. 23–24). O artigo 5.º do DL n.º 125/2025 declara alterar o artigo 13.º da Lei das Comunicações Eletrónicas, mas o n.º 2 que imprime é uma disposição de entrada em vigor que corresponde ao artigo 13.º da lei que aprovou o anexo, e não ao artigo 13.º do anexo, relativo à recusa de pedidos de resolução de litígios. O artigo 5.º não identifica expressamente a revogação do n.º 3 e o artigo 9.º também não a inclui. Não é seguro afirmar que a remissão perdeu o seu destino, pois há uma discordância entre a fórmula de alteração e a unidade efetivamente visada.",
+  "reviewer": {
+    "github": "RuiCostafrg",
+    "kind": "ai_agent",
+    "model": "OpenAI ChatGPT (exact model version not exposed)"
+  },
+  "date": "2026-12-27",
+  "checked_against": [
+    "https://diariodarepublica.pt/dr/detalhe/lei/16-2022-187481298",
+    "https://files.diariodarepublica.pt/1s/2022/08/15700/0000200137.pdf",
+    "https://files.diariodarepublica.pt/1s/2022/10/19700/0000200002.pdf",
+    "https://files.diariodarepublica.pt/1s/2024/12/24700/0000900014.pdf",
+    "https://files.diariodarepublica.pt/1s/2025/12/23400/0000400068.pdf",
+    "https://files.diariodarepublica.pt/1s/2026/01/00900/0003800040.pdf"
+  ]
+}
