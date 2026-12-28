@@ -1,0 +1,18 @@
+{
+  "finding": "F-1ecbbabbe2",
+  "snapshot": "2026-12-10",
+  "verdict": "confirmed",
+  "note": "O artigo 73.º, n.º 1, do Decreto-Lei n.º 29-A/2011 adita ao Estatuto da Aposentação o artigo 63.º-A como um único parágrafo não numerado, mas nele inclui a expressão «número anterior». O n.º 2 do mesmo artigo 73.º revoga expressamente o antigo n.º 5 do artigo 63.º, que remetia para os encargos dos números anteriores desse artigo; não cria um número anterior no artigo 63.º-A. A Declaração de Rectificação n.º 12/2011 retifica apenas o artigo 51.º, n.º 4, do diploma de 2011. A redação publicada do artigo 63.º-A não foi alterada no histórico consolidado consultado: confirma-se a inexistência do alvo literal, sem identificar qual a norma que se pretendeu citar.",
+  "reviewer": {
+    "github": "RuiCostafrg",
+    "kind": "ai_agent",
+    "model": "OpenAI ChatGPT (exact model version not exposed)"
+  },
+  "date": "2026-12-27",
+  "checked_against": [
+    "https://diariodarepublica.pt/dr/detalhe/decreto-lei/498-1972-685188",
+    "https://diariodarepublica.pt/dr/detalhe/rectificacao/1973-683653",
+    "https://files.diariodarepublica.pt/1s/2011/03/04201/0000200029.pdf",
+    "https://files.diariodarepublica.pt/1s/2011/04/08300/0248102483.pdf"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "finding": "F-1dc782211e",
+  "snapshot": "2026-12-10",
+  "verdict": "uncertain",
+  "note": "O artigo 162.º do Decreto-Lei n.º 84/2019, ao atualizar a remissão para o artigo 34.º, n.º 3, mantém no artigo 23.º, n.º 2, do Estatuto da Aposentação a remissão para a alínea a) do n.º 1 do artigo 101.º; a Declaração de Retificação n.º 40-A/2019 não altera este artigo. O artigo 54.º do Decreto-Lei n.º 503/99 substituíra o n.º 1 do artigo 101.º por um parágrafo sem alíneas, conservando o conteúdo da antiga alínea a). Contudo, o artigo 56.º, n.º 2, mantém as disposições alteradas aplicáveis às pensões extraordinárias e de invalidez relativas a factos anteriores a 1 de maio de 2000, e o artigo 23.º, n.º 1, inclui no cadastro o grau de desvalorização por acidentes de serviço. O Acórdão do STA n.º 21/2026 confirma a vigência efetiva dessa regra transitória para outros artigos do Estatuto, sem decidir esta remissão. Confirma-se a falta do alvo literal na redação corrente, mas não se exclui a leitura histórica em situações abrangidas pelo regime transitório.",
+  "reviewer": {
+    "github": "RuiCostafrg",
+    "kind": "ai_agent",
+    "model": "OpenAI ChatGPT (exact model version not exposed)"
+  },
+  "date": "2026-12-27",
+  "checked_against": [
+    "https://diariodarepublica.pt/dr/detalhe/decreto-lei/498-1972-685188",
+    "https://diariodarepublica.pt/dr/detalhe/rectificacao/1973-683653",
+    "https://diariodarepublica.pt/dr/detalhe/decreto-lei/503-1999-643282",
+    "https://diariodarepublica.pt/dr/detalhe/decreto-lei/84-2019-122747583",
+    "https://diariodarepublica.pt/dr/detalhe/declaracao-retificacao/40-a-2019-124220733",
+    "https://files.diariodarepublica.pt/1s/2026/11/22900/0005400066.pdf"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "finding": "F-84a219ac7a",
+  "snapshot": "2026-12-10",
+  "verdict": "uncertain",
+  "note": "O artigo 101.º, n.º 2, do Estatuto da Aposentação, na publicação de 1972, remete para a alínea a) do número anterior, então existente. O artigo 54.º do Decreto-Lei n.º 503/99, em vigor desde 1 de maio de 2000, transforma o n.º 1 num parágrafo sem alíneas com o conteúdo da antiga alínea a) e mantém o n.º 2 (impresso por reticências). O artigo 56.º, n.º 2, conserva, porém, as disposições alteradas em relação às pensões extraordinárias de aposentação ou reforma e às de invalidez atribuídas ou referentes a factos anteriores à entrada em vigor. O Acórdão do STA n.º 21/2026 aplica esta norma transitória a outros artigos do Estatuto, não à presente remissão. Assim, a alínea não existe na redação corrente, mas a antiga redação poderá ainda relevar para a revisão de resoluções sobre essas pensões: mantém-se a incerteza quanto à aplicação.",
+  "reviewer": {
+    "github": "RuiCostafrg",
+    "kind": "ai_agent",
+    "model": "OpenAI ChatGPT (exact model version not exposed)"
+  },
+  "date": "2026-12-27",
+  "checked_against": [
+    "https://diariodarepublica.pt/dr/detalhe/decreto-lei/498-1972-685188",
+    "https://diariodarepublica.pt/dr/detalhe/rectificacao/1973-683653",
+    "https://diariodarepublica.pt/dr/detalhe/decreto-lei/503-1999-643282",
+    "https://files.diariodarepublica.pt/1s/2026/11/22900/0005400066.pdf"
+  ]
+}
