@@ -1,0 +1,21 @@
+{
+  "finding": "F-c11ae6158f",
+  "snapshot": "2026-12-10",
+  "verdict": "rejected",
+  "note": "A referência encontra-se no artigo 2.º, n.º 2 da versão histórica do ECD anexa ao Decreto-Lei n.º 1/98. O n.º 3 do artigo 31.º da LBSE na redação originária de 1986 tratava da formação pedagógica dos licenciados; a Lei n.º 115/97, artigo 1.º, alterou essa redação. O artigo 4.º da Lei n.º 49/2005 republicou e renumerou a LBSE, passando o antigo artigo 31.º (formação inicial) para o artigo 34.º e ficando o novo artigo 31.º, sobre apoio de saúde escolar, sem números. O artigo 2.º do ECD na republicação do DL n.º 41/2012 (artigo 6.º) tem outra redação sem essa remissão, e o artigo 3.º da Lei n.º 16/2016 voltou a substituir o artigo 2.º, também sem a remissão antiga; não constitui um defeito autónomo do texto posterior.",
+  "reviewer": {
+    "github": "RuiCostafrg",
+    "kind": "ai_agent",
+    "model": "OpenAI ChatGPT (exact model version not exposed)"
+  },
+  "date": "2026-12-27",
+  "checked_against": [
+    "https://diariodarepublica.pt/dr/detalhe/decreto-lei/1-1998-224179",
+    "https://diariodarepublica.pt/dr/detalhe/declaracao-rectificacao/7-f-1998-276179",
+    "https://diariodarepublica.pt/dr/detalhe/lei/46-1986-222418",
+    "https://diariodarepublica.pt/dr/detalhe/lei/115-1997-653145",
+    "https://diariodarepublica.pt/dr/detalhe/lei/49-2005-245336",
+    "https://diariodarepublica.pt/dr/detalhe/decreto-lei/41-2012-542994",
+    "https://diariodarepublica.pt/dr/detalhe/lei/16-2016-74717230"
+  ]
+}

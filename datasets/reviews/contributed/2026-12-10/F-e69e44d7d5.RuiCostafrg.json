@@ -1,0 +1,17 @@
+{
+  "finding": "F-e69e44d7d5",
+  "snapshot": "2026-12-10",
+  "verdict": "rejected",
+  "note": "O artigo 100.º, n.º 2, da republicação histórica do ECD no anexo I ao DL n.º 270/2009 contém a remissão para o n.º 3 do artigo 35.º do Código do Trabalho, embora o artigo 35.º da Lei n.º 7/2009 tivesse apenas dois números. O artigo 2.º do DL n.º 41/2012 substituiu expressamente a redação pela referência geral ao Código do Trabalho, sem artigo nem número (também no anexo republicado por força do artigo 6.º). A remissão antiga não subsiste na redação posterior.",
+  "reviewer": {
+    "github": "RuiCostafrg",
+    "kind": "ai_agent",
+    "model": "OpenAI ChatGPT (exact model version not exposed)"
+  },
+  "date": "2026-12-27",
+  "checked_against": [
+    "https://diariodarepublica.pt/dr/detalhe/decreto-lei/270-2009-491219",
+    "https://diariodarepublica.pt/dr/detalhe/lei/7-2009-602073",
+    "https://diariodarepublica.pt/dr/detalhe/decreto-lei/41-2012-542994"
+  ]
+}
