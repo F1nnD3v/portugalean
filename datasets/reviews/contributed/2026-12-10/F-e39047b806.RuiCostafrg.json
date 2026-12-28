@@ -1,0 +1,19 @@
+{
+  "finding": "F-e39047b806",
+  "snapshot": "2026-12-10",
+  "verdict": "rejected",
+  "note": "Erro da consolidação do DRE. O artigo 4.º do Decreto-Lei n.º 79/2017 aditou o artigo 222.º-E, cujo n.º 2 remetia para as alíneas d) a g) do n.º 2 do artigo 161.º do CIRE. O ponto 16 da Declaração de Retificação n.º 21/2017 corrigiu expressamente a remissão para o n.º 3. Na publicação original do CIRE (Decreto-Lei n.º 53/2004) e na republicação pelo Decreto-Lei n.º 200/2004, a alínea d) (aquisição de imóveis) integra o n.º 3. O artigo 2.º da Lei n.º 9/2022 imprime o n.º 2 do artigo 222.º-E por reticências, mantendo o texto já retificado. A consolidação conserva a referência anterior à retificação; o alvo legalmente indicado existe.",
+  "reviewer": {
+    "github": "RuiCostafrg",
+    "kind": "ai_agent",
+    "model": "OpenAI ChatGPT (exact model version not exposed)"
+  },
+  "date": "2026-12-27",
+  "checked_against": [
+    "https://diariodarepublica.pt/dr/detalhe/decreto-lei/53-2004-538423",
+    "https://files.diariodarepublica.pt/1s/2004/08/194a00/52605316.pdf",
+    "https://diariodarepublica.pt/dr/detalhe/decreto-lei/79-2017-107596684",
+    "https://files.diariodarepublica.pt/1s/2017/08/16400/0506205066.pdf",
+    "https://diariodarepublica.pt/dr/detalhe/lei/9-2022-177455547"
+  ]
+}
