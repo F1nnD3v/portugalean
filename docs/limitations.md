@@ -107,8 +107,8 @@ What the results do not show, and what a reader should check before relying on t
 `make full` runs the same pipeline on the 6,068 consolidated diplomas. What applies to the
 nine codes applies there, and more:
 
-- **None of it was read by a lawyer.** Of 2,410 candidates, 34 have the
-  project's review and 2,376 a contributed reading by an AI agent. Of those, 1,506 were chosen,
+- **None of it was read by a lawyer.** Of 2,389 candidates, 34 have the
+  project's review and 2,353 a contributed reading by an AI agent. Of those, 1,491 were chosen,
   not drawn, and 33 were drawn by two contributors, each by a hash of their own, from what was
   still unread: neither is a measure of the rate on the board. Twice, 200 were drawn
   from the board as it stood (PROGRESS.md): of the first 200, 89 were confirmed, 31
@@ -117,7 +117,7 @@ nine codes applies there, and more:
   samples, of 50 each and 52 in the ninth, read by contributors' agents from what was then
   unread, had 27, 23, 32, 27, 23, 20, 20, 23, 22 and 22 confirmed, 4, 4, 4, 6, 6, 5, 10, 8, 11
   and 13 uncertain, and 19, 23, 14, 17, 21, 27, 20, 19, 17 and 15 rejected. Among the sample readings on the
-  board, 159 of 251 missing targets are confirmed, 156 of 381 repealed targets and 108 of 205 targets in an act with no
+  board, 159 of 250 missing targets are confirmed, 156 of 374 repealed targets and 108 of 205 targets in an act with no
   article in force. A confirmed
   reading says that the acts as published show what the program says, not that a lawyer
   would call it a defect.
@@ -218,7 +218,7 @@ nine codes applies there, and more:
   CPU time) on the laptop it was developed on. Kernel evaluation costs roughly
   0.3 ms per tree node per theorem, so the design of a few large theorems per instrument
   matters at scale. The whole consolidated corpus builds too (`make full`: 1,035,359
-  provisions, 51,112 theorems). There 43 candidates have no theorem, all of them relative
+  provisions, 51,095 theorems). There 43 candidates have no theorem, all of them relative
   citations ("alínea anterior" inside a subalínea, "número seguinte") for which the model
   has neither a target key nor a proof on the citing side.
 - The two-day check (`make lean-diff`, docs/methodology.md) proves that, among the citations
