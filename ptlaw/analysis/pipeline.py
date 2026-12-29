@@ -319,7 +319,13 @@ _READ_AS = re.compile(r"\b(?:consideram|entendem|têm|reportam)-se\b|\bdevem\s+(
 # article; "com efeitos a partir de 31 de julho de 2017" (Portaria n.º 181/2017, art. 8.º) and "de
 # acordo com a calendarização de produção de efeitos fixada no artigo seguinte" (Decreto-Lei
 # n.º 55/2018, art. 37.º) put the repeal off.
-_REPEAL_VERB = re.compile(r"(?:^|[\r\n])[ \t]*(?:\d+[ \t]*-[ \t]*)?(?:É[ \t]+revogad[oa]|São[ \t]+revogad[oa]s|Revogam?-se)\b[ \t]*:?", re.IGNORECASE)
+# The verb may be active: "A presente portaria revoga a Portaria n.º 278-C/2014, de 29 de dezembro"
+# (Portaria n.º 178-B/2016, art. 12.º).
+_REPEAL_VERB = re.compile(
+    r"(?:^|[\r\n])[ \t]*(?:\d+[ \t]*-[ \t]*)?(?:É[ \t]+revogad[oa]|São[ \t]+revogad[oa]s|Revogam?-se"
+    r"|[OA][ \t]+presente[ \t]+(?:decreto-lei|decreto|diploma|lei|portaria)[ \t]+revoga)\b[ \t]*:?",
+    re.IGNORECASE,
+)
 _REPEAL_END = re.compile(r"\.(?=\s*(?:$|[\r\n]))|[\r\n]+\s*\d+\s*-\s")
 # What comes before each act of the list: the verb, "; b) O", ", e a".
 _REPEALED_ITEM = re.compile(r"(?:\A\s*|[:;,]\s*|[\r\n]\s*|\s+e\s+)(?:[a-z]{1,2}\)\s*)?[oa]s?\s+\Z", re.IGNORECASE)
@@ -392,17 +398,21 @@ def _whole_act_repeals(text: str) -> list[tuple[dict, frozenset[str], tuple[int,
     return out
 
 
-def _own_end(text: str) -> tuple[str, frozenset[str]] | None:
-    """The day by which an article says its own act ends, and the designations of every article it
-    names, any of which it may be keeping; None if it says no such thing or keeps more."""
-    clause = _OWN_END.search(text)
-    if not clause or _KEEPS_IN_FORCE.search(text) or any(lo <= clause.start() < hi for lo, hi in _quoted_spans(text)):
-        return None
-    if clause["school"]:
-        end = f"{clause['school']}-08-31"
-    else:
-        end = f"{clause['year']}-{_MONTHS.split('|').index(clause['month'].lower()) + 1:02}-{int(clause['day']):02}"
-    return end, frozenset(number + (f"-{suffix}" if suffix else "") for number, suffix in _ARTICLE_NUMBER.findall(text))
+# An act may say what the references to one of its own articles became when it was repealed: "As
+# remissões para o artigo 8.º do presente decreto-lei consideram-se efetuadas para o artigo 4.º do
+# Decreto-Lei n.º 70/2010" (Decreto-Lei n.º 176/2003, art. 61.º-A). Whole articles only.
+_OWN_ARTICLES_BECOME = re.compile(
+    r"\b(?:refer[êe]ncias|remiss[õo]es)\s+(?:(?:feitas|efe(?:c)?tuadas)\s+)?(?:para|ao|aos)\s+(?:[oa]s?\s+)?"
+    r"(artigos?\s+\d[^;:()\r\n]{0,80}?)\s+do\s+presente\s+(?:decreto-lei|diploma)\s+(?:consideram|entendem)-se\s+(?:feit|efe(?:c)?tuad)as\b",
+    re.IGNORECASE,
+)
+# An act may say that the articles it cites are another's: "As referências aos artigos constantes da
+# presente portaria respeitam ao Decreto-Lei n.º 220/2006, de 3 de Novembro" (Portaria n.º 8-B/2007,
+# art. 1.º, n.º 2), whose "n.º 6 do artigo 9.º" is then a número of the decreto-lei.
+_ARTICLES_ARE_OF = re.compile(
+    r"\b(?:refer[êe]ncias|remiss[õo]es)\s+(?:aos|para\s+os)\s+artigos,?\s+constantes\s+(?:do\s+articulado\s+)?da\s+presente\s+portaria,?\s+(?:respeitam|reportam-se|referem-se)\s+(?:ao|à)\s+",
+    re.IGNORECASE,
+)
 
 
 def _added_articles(text: str) -> list[tuple[dict, list[str]]]:
@@ -484,27 +494,7 @@ class Unit:
     parent: "Unit | None"
     children: list["Unit"]
 
-# An act may say on which day it ends, and DRE goes on showing it in force: "A presente lei cessa a
-# sua vigência no dia 1 de janeiro de 2022" (Lei n.º 9/2016, art. 10.º); "A presente portaria produz
-# efeitos desde o dia 9 de dezembro de 2020 e até ao dia 30 de junho de 2021" (Portaria n.º 294-A/2020,
-# art. 3.º); "O regime constante da presente lei vigora até ao dia 31 de dezembro de 2015" (Lei
-# n.º 58/2012, art. 38.º). Or the school year of the contest it was made for: "Sem prejuízo do disposto
-# nos n.os 1 e 2 do artigo 9.º, o presente diploma vigora até à data da publicação das listas
-# definitivas dos concursos, para o ano escolar de 2013-2014" (Decreto-Lei n.º 7/2013, art. 10.º).
-# Read only where the sentence begins with the act and says no more after the day than which provisions
-# go on. Not "sem prejuízo da sua eventual prorrogação" (Portaria n.º 255-A/2021, art. 9.º), which
-# another act may have used, nor "sem prejuízo dos compromissos assumidos pelo Estado que excedam
-# aquele período" (Decreto-Lei n.º 54/2022, art. 12.º).
-_OWN_END = re.compile(
-    r"(?:^|[\r\n])[ \t]*(?:\d+[ \t]*-[ \t]*)?(?:Sem\s+prejuízo\s+do\s+disposto\s+n[^,;\r\n]{1,60}\d\.º(?:-[A-Z])?,\s+)?"
-    r"[OA]\s+(?:regime\s+constante\s+d[ao]\s+)?presente\s+(?:lei|decreto-lei|decreto(?:\s+(?:legislativo|regulamentar))?(?:\s+regional)?|diploma|portaria)\s+"
-    r"(?:entra\s+em\s+vigor\s+[^;\r\n]{1,80}?\s+e\s+)?"
-    r"(?:(?:vigora|produz\s+efeitos)\s+(?:desde\s+[^;\r\n]{1,60}?\s+e\s+)?até\s+|cessa\s+a\s+sua\s+vigência\s+)(?:(?:ao|no|em|a)\s+)?(?:dia\s+)?"
-    rf"(?:(?P<day>\d{{1,2}})(?:\.?º)?\s+de\s+(?P<month>{_MONTHS})\s+de\s+(?P<year>\d{{4}})"
-    r"(?:,\s+inclusive|,\s+sem\s+prejuízo\s+do\s+disposto\s+nos\s+números\s+seguintes|,\s+com\s+exce(?:p)?ção\s+do\s+disposto\s+n[^;\r\n]{1,120})?\s*(?:\.|;|$|[\r\n])"
-    r"|à\s+data\s+da\s+publicação\s+[^;\r\n]{1,80}?\bpara\s+o\s+ano\s+(?:escolar|le(?:c)?tivo)\s+de\s+\d{4}[-/](?P<school>\d{4})\b)",
-    re.IGNORECASE,
-)
+
 # Where the printed act has a table or a formula, DRE's text may have only these words: "3 - Para efeitos
 # de apuramento da energia do sobre-equipamento [...], é utilizada a seguinte expressão: (ver documento
 # original)" (Portaria n.º 102/2015, art. 13.º), whose n.º 7 cites "alíneas e) do n.º 3".
@@ -646,6 +636,24 @@ class Corpus:
                     named = _acts_numbered(self, info)
                     if len(named) == 1 and named[0]["id"] != inst_id:
                         redirecting_acts.setdefault(inst["original_url"], {}).setdefault(named[0]["id"], f"{self.prov[art]['label']} of {inst['name']}")
+        # What an act says of references to its own repealed articles, and whose articles it cites.
+        self.own_redirected: dict[str, str] = {}
+        self.articles_are_of: dict[tuple[str, int], tuple[dict, str]] = {}
+        for (inst_id, body), ids in self.articles.items():
+            if (inst_id, body) in self.reprints or body != self.instruments[inst_id]["principal_body"]:
+                continue
+            for art in ids:
+                text = self.prov[art]["text"] or ""
+                if self.prov[art]["status"] != "in_force" or "presente" not in text:
+                    continue
+                label = self.prov[art]["label"]
+                for clause in _OWN_ARTICLES_BECOME.finditer(text):
+                    for designation in _kept_articles(clause.group(1)) or ():
+                        self.own_redirected[f"{inst_id}#b{body}/art-{designation}"] = label
+                clause = _ARTICLES_ARE_OF.search(text)
+                act = _ACT.match(text, clause.end()) if clause else None
+                if act:
+                    self.articles_are_of[(inst_id, body)] = _act_info(act), label
         self.redirected: dict[str, str] = {}
         self.repealed_by: dict[str, str] = {}  # provision -> the address of the act that repealed it
         # DRE's newest note on each article, and the day the first act that changed it took effect.
@@ -681,10 +689,6 @@ class Corpus:
         # the act -> (the clause, the designations of the articles it keeps).
         self.repeal_clause: dict[str, tuple[str, frozenset[str]]] = {}
         self._read_repeal_clauses(repealers)
-        # Acts that ended on a day they name themselves: the act -> (the clause, the day, the
-        # designations of the articles the clause names).
-        self.ended: dict[str, tuple[str, str, frozenset[str]]] = {}
-        self._read_own_ends()
         # Articles that a clause adds to an act and that DRE does not show there: (act, designation)
         # -> [(the act that adds it, the clause)].
         self.added: dict[tuple[str, str], list[tuple[str, str]]] = defaultdict(list)
@@ -696,26 +700,6 @@ class Corpus:
                     for designation in designations if len(named) == 1 else ():
                         adding = self.instruments[row["instrument_id"]]
                         self.added[(named[0]["id"], designation)].append((adding["id"], f"{row['label']} of {adding['tipo_diploma']} n.º {adding['numero']}"))
-
-    def _read_own_ends(self) -> None:
-        """Fill ``ended``. An act changed after the day it names did not end on it, or was put back:
-        Decreto-Lei n.º 80-A/2022 (art. 11.º) ends on 31 December 2023 and was changed in 2025."""
-        for (inst_id, body), ids in self.articles.items():
-            if (inst_id, body) in self.reprints:
-                continue
-            for art in ids:
-                row = self.prov[art]
-                found = _own_end(row["text"] or "") if row["status"] == "in_force" else None
-                if found is None or found[0] < self.ended.get(inst_id, ("", ""))[1]:
-                    continue
-                last = max(self.prov[own]["version_date"] or "" for b in self.bodies[inst_id] for own in self.articles[(inst_id, b)])
-                if last <= found[0] < self.instruments[inst_id]["as_of"]:
-                    self.ended[inst_id] = (row["label"], *found)
-
-    def ended_by_itself(self, article: sqlite3.Row | dict) -> str:
-        """The clause by which the article's own act ended before the snapshot ("" if none)."""
-        label, end, named = self.ended.get(article["instrument_id"], ("", "", ()))
-        return f"{label} of the citing act ended it by {end}" if label and article["designation"] not in named else ""
 
     def _read_repeal_clauses(self, repealers: dict[str, set[str]]) -> None:
         """Fill ``repeal_clause`` from the clauses ``_whole_act_repeals`` reads, in articles in force.
@@ -1236,9 +1220,6 @@ def resolve_citation(ctx: ArticleContext, index: int) -> list[tuple[Target, bool
             elif clause := ctx.corpus.repealed_by_clause(ctx.article):
                 target.note = f"{clause} repeals the citing act as a whole, which DRE does not record; was: {target.status} ({target.note})".replace(" ()", "")
                 target.status = M.HISTORICAL
-            elif ended := ctx.corpus.ended_by_itself(ctx.article):
-                target.note = f"{ended}, and DRE still shows it in force; was: {target.status} ({target.note})".replace(" ()", "")
-                target.status = M.HISTORICAL
         home = ctx.corpus.reprint_of(ctx.article)
         if home and target.status in (M.TARGET_MISSING, M.RESOLVED_REVOKED, M.RESOLVED_SUSPENDED):
             # The annex is the other act as it stood when this one was published. What that act
@@ -1279,7 +1260,11 @@ def resolve_citation(ctx: ArticleContext, index: int) -> list[tuple[Target, bool
             target.status = why[0]
         if target.status == M.RESOLVED_REVOKED:
             cited = ctx.corpus.prov[target.target_id]
-            clause = ctx.corpus.redirected.get(cited["article_id"] or cited["id"])
+            own = ctx.corpus.own_redirected.get(cited["article_id"] or cited["id"])
+            if own and ctx.corpus.prov[cited["article_id"] or cited["id"]]["status"] == "revoked":
+                target.note = f"{own} of the act cited says how references to this article are to be read; was: {target.status} ({target.note})".replace(" ()", "")
+                target.status = M.AMBIGUOUS
+            clause = None if own else ctx.corpus.redirected.get(cited["article_id"] or cited["id"])
             if clause and ctx.corpus.prov[cited["article_id"] or cited["id"]]["status"] == "revoked":
                 # Which provision takes its place, and whether one does, the clause leaves to the reader.
                 target.note = f"repealed by an act that says how references to what it repeals are to be read ({clause}); was: {target.status} ({target.note})".replace(" ()", "")
@@ -1662,6 +1647,11 @@ def _resolve(ctx: ArticleContext, index: int, citation: Citation, unit: Unit | N
                 target.approved_by = re.sub(r"\s+", " ", approver["text"])
     elif not recalled and any(token.which in ("presente", "anterior", "seguinte") for token in rel.values()):
         target.method = "relative"
+    elif citation.artigo is not None and (source_inst["id"], article["body"]) in corpus.articles_are_of and not owner.tail and not _OF_THE_ACT.match(ctx.text, citation.end):
+        info, label = corpus.articles_are_of[(source_inst["id"], article["body"])]
+        target_inst, body = _instrument_by_number(corpus, info), 0
+        target.method = "numbered_act"
+        target.note = f"{label} says that the articles this act cites are those of {info['text']}"
     elif citation.artigo is not None or (inherited is not None and inherited.artigo is not None and inherited.artigo.kind != "rel"):
         if owner.tail:
             raise _Stop(M.EXTERNAL_NAMED, f"the article belongs to '{owner.tail}', which is not a recognised instrument", ref_type="external", confidence="medium")

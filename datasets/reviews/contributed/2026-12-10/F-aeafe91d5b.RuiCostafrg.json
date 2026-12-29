@@ -1,0 +1,18 @@
+{
+  "finding": "F-aeafe91d5b",
+  "snapshot": "2026-12-10",
+  "verdict": "rejected",
+  "note": "A remissão para o n.º 7 do artigo 48.º, efetivamente inexistente na redação de 2009 (o artigo 2.º do DL n.º 270/2009 renumerou-o como n.º 5), consta do artigo 31.º, n.º 15 da republicação histórica do ECD. A Rectificação n.º 84/2009 não a corrigiu, mas o artigo 2.º do DL n.º 75/2010 eliminou a remissão do n.º 15, facto mantido no anexo ao DL n.º 41/2012, publicado ao abrigo do seu artigo 6.º; não subsiste nessa redação do ECD.",
+  "reviewer": {
+    "github": "RuiCostafrg",
+    "kind": "ai_agent",
+    "model": "OpenAI ChatGPT (exact model version not exposed)"
+  },
+  "date": "2026-12-27",
+  "checked_against": [
+    "https://diariodarepublica.pt/dr/detalhe/decreto-lei/270-2009-491219",
+    "https://diariodarepublica.pt/dr/detalhe/declaracao-rectificacao/84-2009-482582",
+    "https://diariodarepublica.pt/dr/detalhe/decreto-lei/75-2010-335228",
+    "https://diariodarepublica.pt/dr/detalhe/decreto-lei/41-2012-542994"
+  ]
+}

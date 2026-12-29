@@ -1,0 +1,20 @@
+{
+  "finding": "F-228d996dc0",
+  "snapshot": "2026-12-10",
+  "verdict": "rejected",
+  "note": "Trata-se do artigo 14.º da versão histórica do ECD publicada em anexo ao Decreto-Lei n.º 1/98 (artigo 7.º), e não de uma referência da redação posterior. A Lei n.º 115/97, artigo 1.º, tinha alterado o artigo 31.º da LBSE; a Lei n.º 49/2005, artigo 4.º, republicou e renumerou a LBSE: o antigo artigo 31.º, sobre formação inicial, corresponde ao artigo 34.º; o novo artigo 31.º versa apoio de saúde escolar, sem números. No ECD republicado pelo DL n.º 41/2012, artigo 6.º, o artigo 14.º já remete para o n.º 2 do artigo 36.º da LBSE.",
+  "reviewer": {
+    "github": "RuiCostafrg",
+    "kind": "ai_agent",
+    "model": "OpenAI ChatGPT (exact model version not exposed)"
+  },
+  "date": "2026-12-27",
+  "checked_against": [
+    "https://diariodarepublica.pt/dr/detalhe/decreto-lei/1-1998-224179",
+    "https://diariodarepublica.pt/dr/detalhe/declaracao-rectificacao/7-f-1998-276179",
+    "https://diariodarepublica.pt/dr/detalhe/lei/46-1986-222418",
+    "https://diariodarepublica.pt/dr/detalhe/lei/115-1997-653145",
+    "https://diariodarepublica.pt/dr/detalhe/lei/49-2005-245336",
+    "https://diariodarepublica.pt/dr/detalhe/decreto-lei/41-2012-542994"
+  ]
+}

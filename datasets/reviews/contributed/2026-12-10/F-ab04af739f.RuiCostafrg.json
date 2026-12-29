@@ -1,0 +1,22 @@
+{
+  "finding": "F-ab04af739f",
+  "snapshot": "2026-12-10",
+  "verdict": "uncertain",
+  "note": "O artigo 1.º do Decreto-Lei n.º 214/83 publicou no antigo n.º 2 do artigo 34.º do Estatuto da Aposentação a remissão para a alínea a) do n.º 1 do artigo 101.º. A retificação de 30 de junho de 1983 (DR n.º 148, 2.º suplemento) referiu-se apenas ao artigo 54.º-A. O artigo 162.º do Decreto-Lei n.º 84/2019 renumerou este n.º 2 como n.º 3, sem corrigir a remissão, e a Declaração de Retificação n.º 40-A/2019 não o altera. O Decreto-Lei n.º 503/99, artigo 54.º, retirou as alíneas do artigo 101.º, n.º 1, mas o artigo 56.º, n.º 2, mantém as disposições alteradas aplicáveis às pensões extraordinárias ou de invalidez referentes a factos anteriores a 1 de maio de 2000. O Acórdão do STA n.º 21/2026 evidencia a aplicação atual dessa regra a outros artigos do Estatuto. A redação corrente carece do alvo literal; não se exclui que a contagem de tempo de serviço para pensões abrangidas pela transição possa ainda envolver a redação antiga.",
+  "reviewer": {
+    "github": "RuiCostafrg",
+    "kind": "ai_agent",
+    "model": "OpenAI ChatGPT (exact model version not exposed)"
+  },
+  "date": "2026-12-27",
+  "checked_against": [
+    "https://diariodarepublica.pt/dr/detalhe/decreto-lei/498-1972-685188",
+    "https://diariodarepublica.pt/dr/detalhe/rectificacao/1973-683653",
+    "https://files.diariodarepublica.pt/1s/1983/05/12000/18981900.pdf",
+    "https://files.diariodarepublica.pt/gratuitos/1s/1983/06/14802.pdf",
+    "https://diariodarepublica.pt/dr/detalhe/decreto-lei/503-1999-643282",
+    "https://diariodarepublica.pt/dr/detalhe/decreto-lei/84-2019-122747583",
+    "https://diariodarepublica.pt/dr/detalhe/declaracao-retificacao/40-a-2019-124220733",
+    "https://files.diariodarepublica.pt/1s/2026/11/22900/0005400066.pdf"
+  ]
+}

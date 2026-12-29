@@ -1,0 +1,17 @@
+{
+  "finding": "F-a592ddfbb8",
+  "snapshot": "2026-12-10",
+  "verdict": "rejected",
+  "note": "A remissão consta do artigo 69.º, n.º 6 da republicação histórica do ECD de 2009: o artigo 2.º do DL n.º 270/2009 deslocou a alínea c) do antigo n.º 3 para o n.º 4, sem atualizar a remissão (a Rectificação n.º 84/2009 também não o fez). A republicação posterior no anexo ao DL n.º 41/2012, artigo 6.º, manteve o lapso; o candidato da redação atual é F-cb2a377272. Não contar o texto republicado em 2009 como outro defeito autónomo.",
+  "reviewer": {
+    "github": "RuiCostafrg",
+    "kind": "ai_agent",
+    "model": "OpenAI ChatGPT (exact model version not exposed)"
+  },
+  "date": "2026-12-27",
+  "checked_against": [
+    "https://diariodarepublica.pt/dr/detalhe/decreto-lei/270-2009-491219",
+    "https://diariodarepublica.pt/dr/detalhe/declaracao-rectificacao/84-2009-482582",
+    "https://diariodarepublica.pt/dr/detalhe/decreto-lei/41-2012-542994"
+  ]
+}

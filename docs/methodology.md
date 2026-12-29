@@ -26,7 +26,8 @@ The grammar reads:
 - A plural label can introduce groups with different parents. In `alíneas a) do n.º 2 do
   artigo 65.º e c) do n.º 1 do artigo 67.º`, the second citation starts at `c)`. In
   `subalíneas ii) da alínea a) e v) e vi) da alínea c)`, both `v)` and `vi)` belong to
-  `c)`. A new group needs a comma, `e` or `ou` and an explicit parent of its own.
+  `c)`. A new group needs a comma, `e` or `ou` and an explicit parent of its own. The same
+  holds for números: `n.os 1 do artigo 28.º, 4 e 6 do artigo 35.º` (CIVA, art. 82.º, n.º 1).
 - An alínea does not contain alíneas. In `alínea i) da alínea a) do artigo 54.º` and
   `alíneas i) das alíneas a) e b)`, the first label, when it is a roman numeral, is read as
   a subalínea of the second (Portaria n.º 196/98, art. 55.º).
@@ -225,6 +226,12 @@ Rules that keep false positives out, each found by reading real cases:
   introduzidas pelo presente decreto-lei`). The resolver leaves clauses that describe
   a regime through its approving act to the cross-check below. Without a repeal note
   it cannot connect a cited article to a repealing act.
+- **An act may say how its article references are read.** `As remissões para o artigo 8.º do
+  presente decreto-lei consideram-se efetuadas para o artigo 4.º do Decreto-Lei n.º 70/2010`
+  (Decreto-Lei n.º 176/2003, art. 61.º-A): a citation of that repealed article is
+  `ambiguous`, as above. `As referências aos artigos constantes da presente portaria
+  respeitam ao Decreto-Lei n.º 220/2006` (Portaria n.º 8-B/2007, art. 1.º, n.º 2): an article
+  cited with no act named is looked for in the decreto-lei, not in the portaria.
 - **A republication is the other act at that date.** `É republicado, em anexo ao presente
   decreto-lei, ..., o Decreto-Lei n.º 555/99, de 16 de dezembro, com a redação atual`
   (Decreto-Lei n.º 136/2014, art. 10.º). Where an act has one such clause and one annex, the
@@ -318,7 +325,7 @@ Other analyses in the report:
 - **Circular references**: strongly connected components of the article graph. Reported as
   measurements; mutual citation is ordinary drafting.
 - **References affected by amendments**: resolved references whose target article has a
-  newer wording than the citing article (1,560 in the current run). A review queue, not a
+  newer wording than the citing article (1,561 in the current run). A review queue, not a
   list of defects.
 
 ## 4. Cross-check against the acts as published
@@ -367,7 +374,7 @@ marked 12 uncertain and rejected none. The cross-check found the citing words fo
 
 For the whole corpus the same evidence was gathered for every candidate (2,529 requests to
 DRE at one per second). The report names, for each candidate, the act in which its words
-were found: 2,054 of the 2,410 on the board. AI agents have read it for every candidate, thirteen
+were found: 2,033 of the 2,389 on the board. AI agents have read it for every candidate but the 2 that #163 brought, thirteen
 samples of 952 candidates in all among them, and their readings are in `datasets/reviews/contributed/`
 (PROGRESS.md has the result). Those readings are shown on the board and are not an input to `analyze`.
 
@@ -447,6 +454,42 @@ a row marked missing names a key that no provision has, and a row marked revoked
 suspended names a provision that exists with that status. They speak of the encoded data,
 not of whether the citation is a defect.
 
+### Two days (opt-in)
+
+`make lean-diff OLD=old.sqlite NEW=new.sqlite` checks what `ptlaw diff OLD NEW` reports
+as regressions (`references.regressions`) the way `exceptions_eq` checks the findings. It is
+not part of `make check`: it runs when someone compares two databases. The generator
+(`python -m ptlaw lean --diff`, `generate_diff` in `ptlaw/verification/leangen.py`) writes one
+file per instrument to `build/lean-diff/`, and `scripts/check_lean.py --diff` runs the source
+guard, the kernel and the axiom audit on each.
+
+Only the instruments in which some provision changed key or status are written. The generator
+decides this in Python, by comparing the two lists of keys and statuses; `regressions_eq_nil`
+is why that is safe: when every lookup gives the same answer on both days, no citation can
+regress. A file holds the instrument as two trees, `old` and `new`, the
+previously resolved citations into it that are still made on the new day, each with the key
+its target had on the old day, and the list `ptlaw diff` reports. Lean proves:
+
+| Theorem | Statement |
+|---|---|
+| `old_wf`, `new_wf` | both trees are search trees with all keys in range |
+| `regressions_eq` | the citations whose target was in force on the old day and is not on the new one (gone, repealed or suspended), **recomputed by Lean from the two trees**, are the list the diff reports |
+| `nothing_missed` | every such citation is on the list |
+| `nothing_extra` | every citation on the list is such a citation |
+
+A list that leaves out a regression, or adds a citation whose target did not change, does not
+build; the tests do both to a generated file. A citation is paired across the days as the diff
+pairs it: same citing unit, same words, same target coordinates, and the same uid or a match
+that is unique both ways. Only citations the resolver checked again on the new day (resolved,
+or a candidate) are kept. One it reads otherwise (historical: its own article repealed, an
+amending clause, a text that speaks of the past; ambiguous; unverifiable structure) is left
+out, because that is a reading, not a fact of the trees, and the diff does not alarm on it. The limits are
+in docs/limitations.md (The proofs).
+
+Nothing generated by the two-day check is committed: it depends on the two databases given,
+and the repository holds one day. The tests build a second day from the fixture and run the
+kernel on it, so CI checks the generator and the theorems without network.
+
 ### Trust boundary
 
 Checked by the Lean kernel: the statements above, about the generated data.
@@ -459,6 +502,9 @@ Not checked by Lean, and therefore trusted:
 - that the grammar read each citation correctly (addressed by the review and the sample);
 - that the key encoding in `leangen.py` is faithful (tests check that ids round-trip
   through keys and that keys are unique; `Key.code_inj` is proved in Lean);
+- for the two-day check: which citations are put in `refs` (the pairing and the readings left
+  out), which instruments are skipped as unchanged, and which instrument and old reference
+  each reported regression belongs to (`generate_diff`);
 - Lean's kernel and the three axioms it reports.
 
 ### How the proofs are kept honest
@@ -468,7 +514,7 @@ Not checked by Lean, and therefore trusted:
 1. a source guard: no `sorry`, `admit`, `axiom`, `native_decide`, `unsafe`, `opaque`,
    `implemented_by`, `extern`, `partial` or `csimp` anywhere under `verification/`;
 2. `lake build` with the pinned toolchain (`leanprover/lean4:v4.36.0`, no dependencies);
-3. `#print axioms` for all 128 theorems: only `propext`, `Classical.choice` and `Quot.sound`
+3. `#print axioms` for all 132 theorems: only `propext`, `Classical.choice` and `Quot.sound`
    may appear, which are the axioms `decide` and `omega` rely on.
 
 Data theorems are closed by `decide +kernel`, which evaluates in the kernel itself and

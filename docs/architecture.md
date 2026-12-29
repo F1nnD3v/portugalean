@@ -38,6 +38,7 @@ DRE ──fetch──▶ data/raw ──normalize──▶ build/ptlaw.sqlite �
 | `datasets/manifests/` | per snapshot: hashes, counts, bodies, issues | yes |
 | `datasets/reviews/` | verdicts of the manual cross-check | yes |
 | `datasets/fixtures/` | twenty real articles for the end-to-end tests | yes |
+| `datasets/recall/` | 400 articles with every citation marked by two AI readers, to measure what the grammar misses | yes |
 | `datasets/snapshots/` | the normalized dataset with full text, and the catalog of the diplomas DRE lists (4 MB) | yes, see docs/limitations.md |
 | `datasets/crosscheck/` | what the acts as published print for each defect candidate: the evidence behind the verdicts | yes |
 | `reports/<as-of>/` | `report.md`, `report.json`, `findings.jsonl.gz` | yes |
@@ -169,6 +170,9 @@ the steps below as a scheduled job. A local pipeline and CI are what runs. The i
    target must have disappeared from an instrument still present, or itself changed
    from in force to repealed or suspended. New citations, rewordings and changes in
    corpus coverage do not suffice. Use the same resolver on both snapshots.
+   For each instrument the old side is the last day it was ingested, not the day before: a
+   day on which it failed to download leaves it on one side only, and a repeal during that
+   gap would be reported by neither comparison (docs/limitations.md, The proofs).
    `--fail-on-regression` exits with code 3 after writing the output if this list is
    nonempty. These are structural alerts for review, not legal verdicts.
 6. **Prove and report.** Regenerate the Lean data, run the check, write a dated report and

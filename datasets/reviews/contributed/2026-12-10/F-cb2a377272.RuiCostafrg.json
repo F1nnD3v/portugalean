@@ -1,0 +1,23 @@
+{
+  "finding": "F-cb2a377272",
+  "snapshot": "2026-12-10",
+  "verdict": "confirmed",
+  "note": "O artigo 2.º do DL n.º 270/2009 inseriu um novo n.º 2 no artigo 69.º do ECD, deslocando expressamente a anterior alínea c) do n.º 3 para o n.º 4, mas o anexo I manteve no atual n.º 6 a remissão para o n.º 3, que não contém alíneas. A Rectificação n.º 84/2009 não o corrigiu; o anexo ao DL n.º 41/2012, republicado pelo seu artigo 6.º, conserva a remissão e a alínea c) de licença sem vencimento encontra-se no n.º 4. As alterações posteriores do DL n.º 146/2013 (artigo 2.º), Lei n.º 80/2013 (artigos 37.º e 38.º), Lei n.º 12/2016 (artigo 2.º), Lei n.º 16/2016 (artigos 3.º e 6.º) e DL n.º 139-B/2023 (artigo 25.º) não mudam o artigo 69.º; não foi identificada disposição que restaure a alínea c) do n.º 3. Confirma-se apenas a ausência do alvo literal no texto oficial, não a invalidade ou inaplicabilidade do preceito.",
+  "reviewer": {
+    "github": "RuiCostafrg",
+    "kind": "ai_agent",
+    "model": "OpenAI ChatGPT (exact model version not exposed)"
+  },
+  "date": "2026-12-27",
+  "checked_against": [
+    "https://diariodarepublica.pt/dr/detalhe/decreto-lei/270-2009-491219",
+    "https://diariodarepublica.pt/dr/detalhe/declaracao-rectificacao/84-2009-482582",
+    "https://diariodarepublica.pt/dr/detalhe/decreto-lei/75-2010-335228",
+    "https://diariodarepublica.pt/dr/detalhe/decreto-lei/41-2012-542994",
+    "https://diariodarepublica.pt/dr/detalhe/decreto-lei/146-2013-502866",
+    "https://diariodarepublica.pt/dr/detalhe/lei/80-2013-484160",
+    "https://diariodarepublica.pt/dr/detalhe/lei/12-2016-74277007",
+    "https://diariodarepublica.pt/dr/detalhe/lei/16-2016-74717230",
+    "https://diariodarepublica.pt/dr/detalhe/decreto-lei/139-b-2023-835994078"
+  ]
+}

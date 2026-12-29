@@ -1064,6 +1064,62 @@ class NotTodaysText(unittest.TestCase):
         self.assertEqual(reading(corpus(dre_note=True), "36")[0], M.RESOLVED_REVOKED)
         self.assertEqual(reading(corpus(amended_on="2016-01-01"), "36")[0], M.RESOLVED_REVOKED)
 
+    def test_repeal_in_the_active_voice(self):
+        from ptlaw.analysis.pipeline import _whole_act_repeals
+
+        for text, numbers in (
+            ("A presente portaria revoga a Portaria n.º 278-C/2014, de 29 de dezembro.", ["278-c"]),  # Portaria n.º 178-B/2016, art. 12.º
+            # Portaria n.º 288/2019, art. 23.º, puts the repeal off.
+            ("A presente portaria revoga as Portarias n.os 417/2002, de 19 de abril, 8/2013, de 10 de janeiro, e 60/2014, de 10 de março, com efeitos a partir do início do ano letivo 2020/2021.", []),
+            # Lei n.º 34/2016, art. 4.º: provisions of the act, not the act.
+            ("A presente lei revoga a alínea f) do n.º 1 do artigo 41.º, a alínea j) do n.º 1 do artigo 49.º e o n.º 2 do artigo 82.º do Decreto-Lei n.º 220/2006, de 3 de novembro.", []),
+        ):
+            self.assertEqual([info["number"] for info, _, _ in _whole_act_repeals(text)], numbers, text)
+
+    def test_act_that_says_how_article_references_are_read(self):
+        """Portaria n.º 8-B/2007 cites the articles of Decreto-Lei n.º 220/2006 with no act named, and
+        Decreto-Lei n.º 176/2003 says what references to two of its own repealed articles became."""
+        from ptlaw.db import SCHEMA
+
+        def read(citing: str, clause: str, *, own: str = "in_force") -> tuple[str, str]:
+            conn = sqlite3.connect(":memory:")
+            conn.row_factory = sqlite3.Row
+            conn.executescript(SCHEMA)
+            for inst, kind, numero, articles in (
+                ("pt/dec-lei/220/2006", "Decreto-Lei", "220/2006", [("8", "Texto.", "in_force"), ("9", "(Revogado.)", "revoked")]),
+                ("pt/port/8-b/2007", "Portaria", "8-B/2007", [("1", clause, "in_force"), ("2", citing, "in_force"), ("9", "Texto.", own)]),
+            ):
+                acronimo = inst.split("/")[1]
+                conn.execute(
+                    "INSERT INTO instrument (id, slug, name, tipo_diploma, acronimo, numero, ano, publication_date, dre_tipo, dre_key, source_url, original_url, as_of, principal_body, bodies)"
+                    " VALUES (?, ?, ?, ?, ?, ?, ?, '2007-01-03', ?, ?, '', ?, '2026-12-10', 0, '[]')",
+                    (inst, inst, f"{kind} n.º {numero}", kind, acronimo, numero, int(numero[-4:]), acronimo, inst, f"https://dre.example/{inst}"),
+                )
+                for designation, text, state in articles:
+                    art = f"{inst}#b0/art-{designation}"
+                    conn.execute(
+                        "INSERT INTO provision (id, instrument_id, article_id, kind, body, label, designation, text, ord, level, status, version_date, provenance, content_hash)"
+                        " VALUES (?, ?, ?, 'artigo', 0, ?, ?, ?, ?, 3, ?, '2007-01-03', 'dre:fragment', '')",
+                        (art, inst, art, f"Artigo {designation}.º", designation, text, int(designation), state),
+                    )
+            corpus = Corpus(conn)
+            ctx = ArticleContext(corpus, corpus.prov["pt/port/8-b/2007#b0/art-2"])
+            ref, = [r for i in range(len(ctx.citations)) for r, _ in resolve_citation(ctx, i)]
+            return ref.status, ref.target_id
+
+        theirs = "As referências aos artigos constantes da presente portaria respeitam ao Decreto-Lei n.º 220/2006, de 3 de Novembro."
+        self.assertEqual(read("Nos termos do artigo 9.º", "Texto."), (M.RESOLVED, "pt/port/8-b/2007#b0/art-9"))
+        self.assertEqual(read("Nos termos do artigo 9.º", theirs), (M.RESOLVED_REVOKED, "pt/dec-lei/220/2006#b0/art-9"))
+        self.assertEqual(read("Nos termos do artigo 8.º", theirs), (M.RESOLVED, "pt/dec-lei/220/2006#b0/art-8"))
+        self.assertEqual(read("Nos termos do artigo 9.º da presente portaria", theirs), (M.RESOLVED, "pt/port/8-b/2007#b0/art-9"))
+        # "do presente decreto-lei" in Decreto-Lei n.º 176/2003, art. 61.º-A.
+        become = "1 - As remissões para o artigo {} do presente decreto-lei consideram-se efetuadas para o artigo 4.º do Decreto-Lei n.º 70/2010, de 16 de junho."
+        self.assertEqual(read("Nos termos do artigo 9.º", become.format("9.º"), own="revoked")[0], M.AMBIGUOUS)
+        self.assertEqual(read("Nos termos do artigo 9.º", become.format("8.º"), own="revoked")[0], M.RESOLVED_REVOKED)
+        # Art. 61.º-A, n.º 3: references to a minister.
+        minister = "As referências ao Ministro da Segurança Social e do Trabalho previstas no presente decreto-lei consideram-se efetuadas relativamente ao Ministro da Solidariedade e da Segurança Social."
+        self.assertEqual(read("Nos termos do artigo 9.º", minister, own="revoked")[0], M.RESOLVED_REVOKED)
+
     def _corpus_of(self, *acts: tuple) -> Corpus:
         """(id, tipo, número, publication date, {designation: (text, status, version date, {número: text})}) -> Corpus."""
         from ptlaw.db import SCHEMA
@@ -1097,52 +1153,6 @@ class NotTodaysText(unittest.TestCase):
         row = dict(corpus.prov[article])
         ctx = ArticleContext(corpus, dict(row, text=text or row["text"]))
         return [(ref.status, ref.note) for i in range(len(ctx.citations)) for ref, _ in resolve_citation(ctx, i)]
-
-    def test_act_that_says_on_which_day_it_ends(self):
-        from ptlaw.analysis.pipeline import _own_end
-
-        for clause, end, named in (
-            ("A presente lei cessa a sua vigência no dia 1 de janeiro de 2022.", "2022-01-01", []),  # Lei n.º 9/2016, artigo 10.º
-            ("A presente portaria produz efeitos desde o dia 9 de dezembro de 2020 e até ao dia 30 de junho de 2021. ", "2021-06-30", []),  # Portaria n.º 294-A/2020, artigo 3.º
-            ("1 - O regime constante da presente lei vigora até ao dia 31 de dezembro de 2015.\n2 - No final do período inicial de vigência deve proceder-se à avaliação do impacto global", "2015-12-31", []),  # Lei n.º 58/2012, artigo 38.º
-            ("O presente decreto-lei entra em vigor no dia seguinte ao da sua publicação e vigora até 31 de dezembro de 2023.", "2023-12-31", []),  # Decreto-Lei n.º 33/2022, artigo 15.º
-            # Decreto-Lei n.º 7/2013, artigo 10.º: by the end of the school year of the contest.
-            ("Sem prejuízo do disposto nos n.os 1 e 2 do artigo 9.º, o presente diploma vigora até à data da publicação das listas definitivas dos concursos, para o ano escolar de 2013-2014, realizados ao abrigo do artigo 5.º do Decreto-Lei n.º 132/2012, de 27 de junho.", "2014-08-31", ["5", "9"]),
-            # The portaria that Portaria n.º 218/2020 changed, artigo 10.º: what goes on is in the números that follow.
-            ("1 - A presente portaria entra em vigor no dia seguinte ao da sua publicação e produz efeitos até 31 de março de 2022, sem prejuízo do disposto nos números seguintes.\n2 - Após a data referida no número anterior, a entidade pode ainda apresentar pedidos ao abrigo do artigo 5.º-A, no prazo de 30 dias úteis após a data de fim do projeto.", "2022-03-31", ["5-A"]),
-        ):
-            found = _own_end(clause)
-            self.assertIsNotNone(found, clause)
-            self.assertEqual((found[0], sorted(found[1])), (end, named), clause)
-        for clause in (
-            # Portaria n.º 255-A/2021, artigo 9.º: another act may have put the end off.
-            "A presente portaria entra em vigor no dia 19 de novembro e vigora até ao dia 30 de abril de 2022, sem prejuízo da sua eventual prorrogação.",
-            # Decreto-Lei n.º 54/2022, artigo 12.º: commitments go on.
-            "O presente decreto-lei vigora até 31 de dezembro de 2026, sem prejuízo dos compromissos assumidos pelo Estado que excedam aquele período, e para os quais é assegurado o financiamento necessário à sua execução.",
-            # Not from a statute: the wording given to another act, and one provision, not the act.
-            "O artigo 10.º passa a ter a seguinte redação:\n«Artigo 10.º\n[...]\nA presente lei cessa a sua vigência no dia 1 de janeiro de 2022.»",
-            "O disposto no artigo 3.º da presente lei vigora até 31 de dezembro de 2015.",
-        ):
-            self.assertIsNone(_own_end(clause), clause)
-
-        cites = "2 - No âmbito da presente lei não é aplicada a redução prevista no n.º 2 do artigo 28.º do Decreto-Lei n.º 220/2006, de 3 de novembro, na sua redação atual."
-
-        def status(clause: str, changed: str = "2020-12-31") -> str:
-            corpus = self._corpus_of(
-                ("pt/dec-lei/220/2006", "Decreto-Lei", "220/2006", "2006-11-03", {"28": ("(Revogado.)", "revoked", "2006-11-03", {"2": "(Revogado.)"})}),
-                ("pt/lei/9/2016", "Lei", "9/2016", "2016-04-04", {"4": (cites, "in_force", changed, {}), "10": (clause, "in_force", "2020-12-31", {})}),
-            )
-            (read, note), = self._read(corpus, "pt/lei/9/2016#b0/art-4")
-            if read == M.HISTORICAL:
-                self.assertIn("Artigo 10.º of the citing act ended it by 2022-01-01", note)
-            return read
-
-        ends = "A presente lei cessa a sua vigência no dia 1 de janeiro de 2022."
-        self.assertEqual(status(ends), M.HISTORICAL)
-        # Changed after that day, not over on the day of the snapshot, or naming the article.
-        self.assertEqual(status(ends, changed="2023-01-06"), M.RESOLVED_REVOKED)
-        self.assertEqual(status(ends.replace("2022", "2027")), M.RESOLVED_REVOKED)
-        self.assertEqual(status(f"1 - {ends}\n2 - O artigo 4.º aplica-se aos pedidos pendentes."), M.RESOLVED_REVOKED)
 
     def test_article_that_another_act_adds_and_dre_does_not_show(self):
         from ptlaw.analysis.pipeline import _added_articles

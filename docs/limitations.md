@@ -60,15 +60,20 @@ What the results do not show, and what a reader should check before relying on t
 
 ## The reference parser and resolver
 
-- **Overall recall is unmeasured.** The source checks cover the citations in CIRC 75.º-A
-  and look for printed article numbers and range ends in the nine codes. They can catch
-  an omitted number even when the remaining references all pass the Lean check. They
-  cannot count every citation that the grammar missed. A bare label in a later group
-  requires an explicit plural head and its own parent. References to chapters, sections
-  and annexes remain unresolved.
+- **Recall is measured by AI readers only.** In 400 articles of the nine codes drawn by hash,
+  two AI agents marked 722 citations (datasets/recall/). The grammar as it was found 718 of
+  them, 99.4% (95% interval 98.5% to 100.0%), and gave the right target to 604 of the 609 it
+  resolved. All nine errors were one pattern, a list of números that goes on past its article,
+  and the rule for it was written from this sample: the 722 of 722 it reaches now
+  (`python scripts/measure_recall.py`) says nothing about new text. No person has checked the
+  marks, and the acts outside the nine codes are not covered. The source checks cover the
+  citations in CIRC 75.º-A and look for printed article numbers and range ends in the nine
+  codes; they can catch an omitted number even when the other references pass the Lean check.
+  A bare label in a later group requires an explicit plural head and its own parent.
+  References to chapters, sections and annexes remain unresolved.
 - **2,138 references are `unsupported`**: 1,566 sit inside quoted amending text and 572 are
   open sets or plural relative forms. They are not analysed.
-- **807 are `ambiguous`.** The policy prefers this to a wrong answer; some of them hide real
+- **810 are `ambiguous`.** The policy prefers this to a wrong answer; some of them hide real
   defects.
 - **Long article labels can be ambiguous.** The snapshot indexes article suffixes of up
   to three letters. A failed lookup for a longer label cannot establish a missing article.
@@ -102,8 +107,8 @@ What the results do not show, and what a reader should check before relying on t
 `make full` runs the same pipeline on the 6,068 consolidated diplomas. What applies to the
 nine codes applies there, and more:
 
-- **None of it was read by a lawyer.** Of 2,410 candidates, 34 have the
-  project's review and 2,376 a contributed reading by an AI agent. Of those, 1,506 were chosen,
+- **None of it was read by a lawyer.** Of 2,389 candidates, 34 have the
+  project's review and 2,353 a contributed reading by an AI agent. Of those, 1,491 were chosen,
   not drawn, and 33 were drawn by two contributors, each by a hash of their own, from what was
   still unread: neither is a measure of the rate on the board. Twice, 200 were drawn
   from the board as it stood (PROGRESS.md): of the first 200, 89 were confirmed, 31
@@ -112,7 +117,7 @@ nine codes applies there, and more:
   samples, of 50 each and 52 in the ninth, read by contributors' agents from what was then
   unread, had 27, 23, 32, 27, 23, 20, 20, 23, 22 and 22 confirmed, 4, 4, 4, 6, 6, 5, 10, 8, 11
   and 13 uncertain, and 19, 23, 14, 17, 21, 27, 20, 19, 17 and 15 rejected. Among the sample readings on the
-  board, 159 of 251 missing targets are confirmed, 156 of 381 repealed targets and 108 of 205 targets in an act with no
+  board, 159 of 250 missing targets are confirmed, 156 of 374 repealed targets and 108 of 205 targets in an act with no
   article in force. A confirmed
   reading says that the acts as published show what the program says, not that a lawyer
   would call it a defect.
@@ -213,9 +218,38 @@ nine codes applies there, and more:
   CPU time) on the laptop it was developed on. Kernel evaluation costs roughly
   0.3 ms per tree node per theorem, so the design of a few large theorems per instrument
   matters at scale. The whole consolidated corpus builds too (`make full`: 1,035,359
-  provisions, 51,112 theorems). There 43 candidates have no theorem, all of them relative
+  provisions, 51,095 theorems). There 43 candidates have no theorem, all of them relative
   citations ("alínea anterior" inside a subalínea, "número seguinte") for which the model
   has neither a target key nor a proof on the citing side.
+- The two-day check (`make lean-diff`, docs/methodology.md) proves that, among the citations
+  the generator pairs across the two days, the regressions `ptlaw diff` reports are exactly
+  the ones the two trees give. It takes both snapshots as given: it says nothing about
+  whether either database is the law on its day. Which citations are paired is decided in
+  Python (docs/methodology.md, trust boundary). A citation is matched across the days by the
+  key of its old target, looked up in both trees. A citation whose words changed, or whose
+  citing unit is gone, is not paired and not covered; neither is one the resolver does not
+  check again on the new day (historical, ambiguous, unverifiable structure), nor one whose
+  old target has no key (`refs_not_encoded` in the manifest). An instrument on one side
+  only is not compared.
+- A failed two-day build means the diff and the model disagree, which is not always a
+  regression the diff missed. The known cases where both are right by their own
+  definitions: a provision whose key changed between the days (a repeated designation
+  whose occurrence index moved) is looked up under its old key; a repeated citation can
+  pair in one and not the other, because the diff counts unique matches among the pairs
+  that regressed and the generator among all checked pairs; and a citation now resolved as
+  repealed but to a different provision than before is a regression to Lean and not to the
+  diff. Read the citation the build names before acting on it.
+- On the nine codes, with the Código Civil and the Código do Trabalho both changed, the
+  two-day check took 23 to 30 seconds of wall time in two runs on the laptop it was
+  developed on (13 to 18 s for the Código Civil, 9 to 11 s for the Código do Trabalho, one
+  file after the other). A day on which no provision changed status writes no file.
+- `ptlaw diff`, and the two-day check with it, is complete for one pair of databases, not for
+  a chain of days. If an instrument fails to download on one day and a provision it cites
+  into is repealed during that gap, the comparison of each day with the day before has the
+  instrument on one side only, on both sides of the gap, and neither reports the repeal. On
+  the test fixture, with the Código Civil missing on day 1: day 0 to day 1 gives no
+  regression, day 1 to day 2 none, day 0 to day 2 one. The old side for an instrument has to
+  be the last day it was ingested, not the day before (docs/architecture.md, Monitoring).
 
 ## Citations left behind
 
